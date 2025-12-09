@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+
+{% block title %}Department Dashboard{% endblock %}
+
+{% block sidebar %}
+<a href="{{ url_for('department_dashboard') }}">Dashboard</a>
+<a href="{{ url_for('add_course_page') }}">Add Course</a>
+{% endblock %}
+
+{% block content %}
+<div class="card">
+    <h2>{{ role_name }} Dashboard</h2>
+    <p>Students who have applied for courses in your department (Semester 2+):</p>
+    
+    {% if students %}
+    <table>
+        <thead>
+            <tr>
+                <th>Roll Number</th>
+                <th>Name</th>
+                <th>Semester</th>
+                <th>CGPA</th>
+                <th>Course ID</th>
+                <th>Course Name</th>
+                <th>Department Endorsement</th>
+                <th>Action</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for student in students %}
+            <tr>
+                <td>{{ student.roll_number }}</td>
+                <td>{{ student.first_name }} {{ student.last_name }}</td>
+                <td>{{ student.semester }}</td>
+                <td>{{ student.cgpa or 'N/A' }}</td>
+                <td>{{ student.course_id }}</td>
+                <td>{{ student.course_name }}</td>
+                <td>
+                    <span id="status-{{ student.roll_number }}-{{ student.course_id }}">
+                        {{ '✓ Approved' if student.department_endorsement else '✗ Pending' }}
+                    </span>
+                </td>
+                <td>
+                    <label class="toggle-switch">
+                        <input type="checkbox" 
+                               {% if student.department_endorsement %}checked{% endif %}
+                               onchange="toggleEndorsement('{{ student.roll_number }}', '{{ student.course_id }}', this.checked)">
+                        <span class="slider"></span>
+                    </label>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <p>No students have applied for courses in your department yet.</p>
+    {% endif %}
+</div>
+
+<script>
+function toggleEndorsement(rollNumber, courseId, value) {
+    const formData = new FormData();
+    formData.append('roll_number', rollNumber);
+    formData.append('course_id', courseId);
+    formData.append('value', value);
+    
+    fetch('{{ url_for("toggle_department_endorsement") }}', {
+        method: 'POST',
+        body: formData
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            const statusEl = document.getElementById('status-' + rollNumber + '-' + courseId);
+            statusEl.textContent = value ? '✓ Approved' : '✗ Pending';
+        } else {
+            alert('Failed to update endorsement');
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        alert('Failed to update endorsement');
+    });
+}
+</script>
+{% endblock %}
+

@@ -1,0 +1,133 @@
+{% extends "base.html" %}
+
+{% block title %}Student Information{% endblock %}
+
+{% block sidebar %}
+{% if session.role_name == 'administrator' %}
+<a href="{{ url_for('admin_dashboard') }}">Dashboard</a>
+<a href="{{ url_for('add_person_page') }}">Add Student/Faculty</a>
+<a href="{{ url_for('registrar_endorsement') }}">Registrar Endorsement</a>
+{% else %}
+<a href="{{ url_for('registrar_dashboard') }}">Dashboard</a>
+<a href="{{ url_for('registrar_endorsement') }}">Registrar Endorsement</a>
+{% endif %}
+{% endblock %}
+
+{% block content %}
+<div class="card">
+    <h2>Student Information - {{ student.roll_number }}</h2>
+    
+    <h3 style="margin-top: 2rem;">Personal Details</h3>
+    <table>
+        <tr>
+            <th>Field</th>
+            <th>Value</th>
+        </tr>
+        <tr>
+            <td>Roll Number</td>
+            <td>{{ student.roll_number }}</td>
+        </tr>
+        <tr>
+            <td>Name</td>
+            <td>{{ student.first_name }} {{ student.middle_name or '' }} {{ student.last_name }}</td>
+        </tr>
+        <tr>
+            <td>Email</td>
+            <td>{{ student.personal_email }}</td>
+        </tr>
+        <tr>
+            <td>Phone</td>
+            <td>{{ student.phone_number }}</td>
+        </tr>
+        <tr>
+            <td>Join Date</td>
+            <td>{{ student.join_date }}</td>
+        </tr>
+        <tr>
+            <td>Semester</td>
+            <td>{{ student.semester }}</td>
+        </tr>
+        <tr>
+            <td>CGPA</td>
+            <td>{{ student.cgpa or 'N/A' }}</td>
+        </tr>
+        <tr>
+            <td>Degree</td>
+            <td>{{ student.degree or 'N/A' }}</td>
+        </tr>
+        <tr>
+            <td>Course</td>
+            <td>{{ student.course or 'N/A' }}</td>
+        </tr>
+        <tr>
+            <td>Fee Slab</td>
+            <td>{{ student.fee_slab }}</td>
+        </tr>
+    </table>
+
+    <h3 style="margin-top: 2rem;">Course Endorsements</h3>
+    {% if courses %}
+    <table>
+        <thead>
+            <tr>
+                <th>Course ID</th>
+                <th>Course Name</th>
+                <th>Registrar Endorsement</th>
+                <th>Action</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for course in courses %}
+            <tr>
+                <td>{{ course.course_id }}</td>
+                <td>{{ course.course_name }}</td>
+                <td>
+                    <span id="status-{{ course.course_id }}">
+                        {{ '✓ Approved' if course.registrar_endorsement else '✗ Pending' }}
+                    </span>
+                </td>
+                <td>
+                    <label class="toggle-switch">
+                        <input type="checkbox" 
+                               {% if course.registrar_endorsement %}checked{% endif %}
+                               onchange="toggleEndorsement('{{ student.roll_number }}', '{{ course.course_id }}', this.checked)">
+                        <span class="slider"></span>
+                    </label>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <p>No courses enrolled.</p>
+    {% endif %}
+</div>
+
+<script>
+function toggleEndorsement(rollNumber, courseId, value) {
+    const formData = new FormData();
+    formData.append('roll_number', rollNumber);
+    formData.append('course_id', courseId);
+    formData.append('value', value);
+    
+    fetch('{{ url_for("toggle_registrar_endorsement") }}', {
+        method: 'POST',
+        body: formData
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            const statusEl = document.getElementById('status-' + courseId);
+            statusEl.textContent = value ? '✓ Approved' : '✗ Pending';
+        } else {
+            alert('Failed to update endorsement');
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        alert('Failed to update endorsement');
+    });
+}
+</script>
+{% endblock %}
+

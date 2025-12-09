@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+
+{% block title %}Admin Dashboard{% endblock %}
+
+{% block sidebar %}
+<a href="{{ url_for('admin_dashboard') }}">Dashboard</a>
+<a href="{{ url_for('add_person_page') }}">Add Student/Faculty</a>
+<a href="{{ url_for('registrar_endorsement') }}">Registrar Endorsement</a>
+{% endblock %}
+
+{% block content %}
+<div class="card">
+    <h2>Administrator Dashboard</h2>
+    <p>Welcome to the administrator dashboard. Use the sidebar to navigate to different functions.</p>
+    <ul style="margin-top: 1rem; line-height: 2;">
+        <li><strong>Add Student/Faculty:</strong> Add new students or faculty members to the system</li>
+        <li><strong>Registrar Endorsement:</strong> Review and approve student course enrollments</li>
+    </ul>
+</div>
+{% endblock %}
+

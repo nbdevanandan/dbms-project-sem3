@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+
+{% block title %}Finance Dashboard{% endblock %}
+
+{% block sidebar %}
+<a href="{{ url_for('finance_dashboard') }}">Dashboard</a>
+{% endblock %}
+
+{% block content %}
+<div class="card">
+    <h2>Finance Department Dashboard</h2>
+    <p>Student Payment Status and Financial Endorsements</p>
+    
+    {% if students %}
+    <table>
+        <thead>
+            <tr>
+                <th>Roll Number</th>
+                <th>Name</th>
+                <th>Fee Slab</th>
+                <th>Fee Amount</th>
+                <th>Payment Status</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for student in students %}
+            <tr>
+                <td>{{ student.roll_number }}</td>
+                <td>{{ student.first_name }} {{ student.last_name }}</td>
+                <td>{{ student.fee_slab }}</td>
+                <td>₹{{ student.fee_amount }}</td>
+                <td>
+                    <span id="payment-{{ student.roll_number }}">
+                        {{ '✓ Paid' if student.payment_status else '✗ Unpaid' }}
+                    </span>
+                </td>
+                <td>
+                    <label class="toggle-switch">
+                        <input type="checkbox" 
+                               {% if student.payment_status %}checked{% endif %}
+                               onchange="togglePayment('{{ student.roll_number }}', this.checked)">
+                        <span class="slider"></span>
+                    </label>
+                    <a href="{{ url_for('finance_endorsements', roll_number=student.roll_number) }}" 
+                       class="btn btn-primary" style="margin-left: 1rem;">Manage Endorsements</a>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <p>No students found.</p>
+    {% endif %}
+</div>
+
+<script>
+function togglePayment(rollNumber, value) {
+    const formData = new FormData();
+    formData.append('roll_number', rollNumber);
+    formData.append('payment_status', value);
+    
+    fetch('{{ url_for("update_payment") }}', {
+        method: 'POST',
+        body: formData
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            const statusEl = document.getElementById('payment-' + rollNumber);
+            statusEl.textContent = value ? '✓ Paid' : '✗ Unpaid';
+        } else {
+            alert('Failed to update payment status');
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        alert('Failed to update payment status');
+    });
+}
+</script>
+{% endblock %}
+

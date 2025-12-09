@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+
+{% block title %}Update Personal Details{% endblock %}
+
+{% block sidebar %}
+<a href="{{ url_for('student_dashboard') }}">Track Registration</a>
+<a href="{{ url_for('update_personal_details') }}">Update Personal Details</a>
+<a href="{{ url_for('select_courses') }}">Select Courses</a>
+{% endblock %}
+
+{% block content %}
+<div class="card">
+    <h2>Update Personal Details</h2>
+    <p>Update your personal information so the registrar can review it:</p>
+    
+    <form method="POST" action="{{ url_for('update_personal_details') }}">
+        <div class="form-group">
+            <label for="first_name">First Name *</label>
+            <input type="text" id="first_name" name="first_name" value="{{ student.first_name }}" required>
+        </div>
+        <div class="form-group">
+            <label for="middle_name">Middle Name</label>
+            <input type="text" id="middle_name" name="middle_name" value="{{ student.middle_name or '' }}">
+        </div>
+        <div class="form-group">
+            <label for="last_name">Last Name *</label>
+            <input type="text" id="last_name" name="last_name" value="{{ student.last_name }}" required>
+        </div>
+        <div class="form-group">
+            <label for="personal_email">Personal Email *</label>
+            <input type="email" id="personal_email" name="personal_email" value="{{ student.personal_email }}" required>
+        </div>
+        <div class="form-group">
+            <label for="phone_number">Phone Number (10 digits) *</label>
+            <input type="text" id="phone_number" name="phone_number" value="{{ student.phone_number }}" maxlength="10" pattern="[0-9]{10}" required>
+        </div>
+        <button type="submit" class="btn btn-primary">Update Details</button>
+    </form>
+</div>
+{% endblock %}
+

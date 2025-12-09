@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+
+{% block title %}Registrar Endorsement{% endblock %}
+
+{% block sidebar %}
+{% if session.role_name == 'administrator' %}
+<a href="{{ url_for('admin_dashboard') }}">Dashboard</a>
+<a href="{{ url_for('add_person_page') }}">Add Student/Faculty</a>
+<a href="{{ url_for('registrar_endorsement') }}">Registrar Endorsement</a>
+{% else %}
+<a href="{{ url_for('registrar_dashboard') }}">Dashboard</a>
+<a href="{{ url_for('registrar_endorsement') }}">Registrar Endorsement</a>
+{% endif %}
+{% endblock %}
+
+{% block content %}
+<div class="card">
+    <h2>Registrar Endorsement</h2>
+    <p><strong>Note:</strong> Only students who have completed their personal details (email, phone, name) are shown here.</p>
+    <p>Students without registrar endorsement:</p>
+    
+    {% if students %}
+    <table>
+        <thead>
+            <tr>
+                <th>Roll Number</th>
+                <th>Name</th>
+                <th>Email</th>
+                <th>Phone</th>
+                <th>Semester</th>
+                <th>CGPA</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for student in students %}
+            <tr>
+                <td>{{ student.roll_number }}</td>
+                <td>{{ student.first_name }} {{ student.middle_name or '' }} {{ student.last_name }}</td>
+                <td>{{ student.personal_email }}</td>
+                <td>{{ student.phone_number }}</td>
+                <td>{{ student.semester }}</td>
+                <td>{{ student.cgpa or 'N/A' }}</td>
+                <td>
+                    <a href="{{ url_for('student_info', roll_number=student.roll_number) }}" class="btn btn-primary">View Details & Endorse</a>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <p>No students pending registrar endorsement.</p>
+    {% endif %}
+</div>
+{% endblock %}
+

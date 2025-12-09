@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+
+{% block title %}Add Course{% endblock %}
+
+{% block sidebar %}
+<a href="{{ url_for('department_dashboard') }}">Dashboard</a>
+<a href="{{ url_for('add_course_page') }}">Add Course</a>
+{% endblock %}
+
+{% block content %}
+<div class="card">
+    <h2>Add Course to Department</h2>
+    <form method="POST" action="{{ url_for('add_course_page') }}">
+        <div class="form-group">
+            <label for="course_id">Course ID *</label>
+            <input type="text" id="course_id" name="course_id" maxlength="10" required>
+        </div>
+        <div class="form-group">
+            <label for="course_name">Course Name *</label>
+            <input type="text" id="course_name" name="course_name" maxlength="30" required>
+        </div>
+        <div class="form-group">
+            <label for="credits">Credits *</label>
+            <input type="number" id="credits" name="credits" step="0.001" min="0" required>
+        </div>
+        <button type="submit" class="btn btn-primary">Add Course</button>
+    </form>
+</div>
+{% endblock %}
+

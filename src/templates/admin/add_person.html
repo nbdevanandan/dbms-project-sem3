@@ -1,0 +1,183 @@
+{% extends "base.html" %}
+
+{% block title %}Add Student/Faculty{% endblock %}
+
+{% block sidebar %}
+{% if session.role_name == 'administrator' %}
+<a href="{{ url_for('admin_dashboard') }}">Dashboard</a>
+<a href="{{ url_for('add_person_page') }}">Add Student/Faculty</a>
+<a href="{{ url_for('registrar_endorsement') }}">Registrar Endorsement</a>
+{% else %}
+<a href="{{ url_for('registrar_dashboard') }}">Dashboard</a>
+<a href="{{ url_for('add_person_page') }}">Add Student/Faculty</a>
+<a href="{{ url_for('registrar_endorsement') }}">Registrar Endorsement</a>
+{% endif %}
+{% endblock %}
+
+{% block content %}
+<div class="card">
+    <h2>Add Student or Faculty</h2>
+    <form method="POST" action="{{ url_for('add_person_page') }}">
+        <div class="form-group">
+            <label for="person_id">Person ID *</label>
+            <input type="text" id="person_id" name="person_id" required>
+        </div>
+        <div class="form-group">
+            <label for="first_name">First Name *</label>
+            <input type="text" id="first_name" name="first_name" required>
+        </div>
+        <div class="form-group">
+            <label for="middle_name">Middle Name</label>
+            <input type="text" id="middle_name" name="middle_name">
+        </div>
+        <div class="form-group">
+            <label for="last_name">Last Name *</label>
+            <input type="text" id="last_name" name="last_name" required>
+        </div>
+        <div class="form-group">
+            <label for="personal_email">Personal Email <span id="email_required">*</span></label>
+            <input type="email" id="personal_email" name="personal_email" required>
+            <small id="email_note" style="display: none; color: #666;">Optional for students (can be filled later)</small>
+        </div>
+        <div class="form-group">
+            <label for="phone_number">Phone Number (10 digits) <span id="phone_required">*</span></label>
+            <input type="tel" id="phone_number" name="phone_number" maxlength="10" pattern="[0-9]{10}" required>
+            <small id="phone_note" style="display: none; color: #666;">Optional for students (can be filled later)</small>
+        </div>
+        <div class="form-group">
+            <label for="join_date">Join Date *</label>
+            <input type="date" id="join_date" name="join_date" required>
+        </div>
+        <div class="form-group">
+            <label for="password">Password *</label>
+            <input type="password" id="password" name="password" required>
+        </div>
+        <div class="form-group" id="role_group">
+            <label for="role_id">Role *</label>
+            <select id="role_id" name="role_id" required>
+                <option value="">Select Role</option>
+                {% for role in roles %}
+                {% if role.name != 'student' %}
+                <option value="{{ role.role_id }}">{{ role.name }}</option>
+                {% endif %}
+                {% endfor %}
+            </select>
+        </div>
+        <div class="form-group">
+            <label>
+                <input type="checkbox" id="is_student" name="is_student" onchange="toggleStudentFields()">
+                Is Student
+            </label>
+        </div>
+        <input type="hidden" id="student_role_id" value="{{ student_role_id }}">
+        <div id="student_fields" style="display: none;">
+            <div class="form-group">
+                <label for="semester">Semester</label>
+                <input type="number" id="semester" name="semester" min="1">
+            </div>
+            <div class="form-group">
+                <label for="cgpa">CGPA</label>
+                <input type="number" id="cgpa" name="cgpa" step="0.001" min="0" max="10">
+            </div>
+            <div class="form-group">
+                <label for="degree">Degree</label>
+                <input type="text" id="degree" name="degree">
+            </div>
+            <div class="form-group">
+                <label for="course">Course</label>
+                <input type="text" id="course" name="course">
+            </div>
+            <div class="form-group">
+                <label for="fee_slab">Fee Slab *</label>
+                <select id="fee_slab" name="fee_slab">
+                    <option value="">Select Fee Slab</option>
+                    {% for slab in fee_slabs %}
+                    <option value="{{ slab.fee_slab }}">Slab {{ slab.fee_slab }} - ₹{{ slab.fee_amount }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+        </div>
+        <button type="submit" class="btn btn-primary">Add Person</button>
+    </form>
+</div>
+
+<script>
+function toggleStudentFields() {
+    const checkbox = document.getElementById('is_student');
+    const fields = document.getElementById('student_fields');
+    const roleGroup = document.getElementById('role_group');
+    const roleSelect = document.getElementById('role_id');
+    const studentRoleId = document.getElementById('student_role_id').value;
+    const emailField = document.getElementById('personal_email');
+    const phoneField = document.getElementById('phone_number');
+    const emailRequired = document.getElementById('email_required');
+    const phoneRequired = document.getElementById('phone_required');
+    const emailNote = document.getElementById('email_note');
+    const phoneNote = document.getElementById('phone_note');
+    
+    fields.style.display = checkbox.checked ? 'block' : 'none';
+    
+    if (checkbox.checked) {
+        // For students: automatically set role to student and hide role dropdown
+        roleSelect.required = false;
+        roleSelect.disabled = true;
+        roleGroup.style.display = 'none';
+        
+        // Create hidden input to submit student role_id
+        let hiddenRole = document.getElementById('hidden_role_id');
+        if (!hiddenRole) {
+            hiddenRole = document.createElement('input');
+            hiddenRole.type = 'hidden';
+            hiddenRole.id = 'hidden_role_id';
+            hiddenRole.name = 'role_id';
+            hiddenRole.value = studentRoleId;
+            roleGroup.parentNode.insertBefore(hiddenRole, roleGroup);
+        } else {
+            hiddenRole.value = studentRoleId;
+        }
+        
+        // Email and phone are optional for students
+        emailField.required = false;
+        emailField.removeAttribute('type'); // Remove email type to avoid HTML5 validation
+        emailField.setAttribute('type', 'text'); // Set to text so empty values are allowed
+        emailField.setCustomValidity(''); // Clear any validation messages
+        phoneField.required = false;
+        phoneField.removeAttribute('pattern'); // Remove pattern validation
+        phoneField.setAttribute('type', 'text'); // Change to text to maintain CSS styling
+        phoneField.setCustomValidity(''); // Clear any validation messages
+        emailRequired.style.display = 'none';
+        phoneRequired.style.display = 'none';
+        emailNote.style.display = 'block';
+        phoneNote.style.display = 'block';
+        document.getElementById('fee_slab').required = true;
+    } else {
+        // For faculty: show role dropdown and make it required
+        roleSelect.required = true;
+        roleSelect.disabled = false;
+        roleGroup.style.display = 'block';
+        roleSelect.value = '';
+        
+        // Remove hidden input if it exists
+        let hiddenRole = document.getElementById('hidden_role_id');
+        if (hiddenRole) {
+            hiddenRole.remove();
+        }
+        
+        // Email and phone are required for faculty
+        emailField.required = true;
+        emailField.setAttribute('type', 'email'); // Restore email type for validation
+        emailField.setCustomValidity(''); // Clear any validation messages
+        phoneField.required = true;
+        phoneField.setAttribute('type', 'tel'); // Restore tel type
+        phoneField.setAttribute('pattern', '[0-9]{10}'); // Restore pattern validation
+        phoneField.setCustomValidity(''); // Clear any validation messages
+        emailRequired.style.display = 'inline';
+        phoneRequired.style.display = 'inline';
+        emailNote.style.display = 'none';
+        phoneNote.style.display = 'none';
+        document.getElementById('fee_slab').required = false;
+    }
+}
+</script>
+{% endblock %}
+

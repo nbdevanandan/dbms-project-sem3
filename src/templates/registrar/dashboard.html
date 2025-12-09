@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+
+{% block title %}Registrar Dashboard{% endblock %}
+
+{% block sidebar %}
+<a href="{{ url_for('registrar_dashboard') }}">Dashboard</a>
+<a href="{{ url_for('add_person_page') }}">Add Student/Faculty</a>
+<a href="{{ url_for('registrar_endorsement') }}">Registrar Endorsement</a>
+{% endblock %}
+
+{% block content %}
+<div class="card">
+    <h2>Registrar Dashboard</h2>
+    <p>Welcome to the registrar dashboard. Use the sidebar to navigate to different functions.</p>
+    <ul style="margin-top: 1rem; line-height: 2;">
+        <li><strong>Add Student/Faculty:</strong> Add new students (with minimal details) or faculty (with full details)</li>
+        <li><strong>Registrar Endorsement:</strong> Review student information and approve course enrollments (only for students who have completed their details)</li>
+    </ul>
+</div>
+{% endblock %}
+
